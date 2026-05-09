@@ -1,0 +1,1288 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Orçamento Automotivo</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&family=DM+Mono:wght@400;500&display=swap');
+*{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --bg:#f5f4f0;--surface:#fff;--border:#e0ddd6;--text:#1a1916;--muted:#8a8780;
+  --accent:#2563eb;--accent-bg:#eff4ff;--accent-border:#bfdbfe;
+  --green:#16a34a;--green-bg:#f0fdf4;--red:#dc2626;--red-bg:#fef2f2;
+  --amber:#d97706;--amber-bg:#fffbeb;--yellow:#854d0e;--yellow-bg:#fef9c3;--yellow-border:#fde047;
+  --radius:12px;--radius-sm:8px;--radius-xs:6px;--mono:'DM Mono',monospace;
+}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);font-size:14px;line-height:1.5;min-height:100vh;}
+a{color:var(--accent);}
+input,select,textarea,button{font-family:'DM Sans',sans-serif;}
+button{cursor:pointer;}
+
+/* NAV */
+.top-nav{background:var(--text);color:#fff;padding:0 20px;display:flex;align-items:center;gap:0;height:52px;position:sticky;top:0;z-index:100;}
+.nav-logo{display:flex;align-items:center;gap:10px;margin-right:20px;text-decoration:none;color:#fff;}
+.nav-logo-icon{width:32px;height:32px;background:rgba(255,255,255,.15);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:17px;}
+.nav-logo-text{font-size:15px;font-weight:600;letter-spacing:-.2px;}
+.nav-tabs{display:flex;gap:2px;height:100%;}
+.nav-tab{height:100%;padding:0 16px;background:none;border:none;color:rgba(255,255,255,.55);font-size:13px;font-weight:500;display:flex;align-items:center;gap:7px;border-bottom:2px solid transparent;transition:all .15s;}
+.nav-tab i{font-size:16px;}
+.nav-tab:hover{color:rgba(255,255,255,.85);}
+.nav-tab.on{color:#fff;border-bottom-color:#fff;}
+.nav-right{margin-left:auto;font-size:12px;color:rgba(255,255,255,.4);}
+
+/* PAGES */
+.page{display:none;padding:20px;max-width:1280px;margin:0 auto;}
+.page.on{display:block;}
+
+/* LAYOUT */
+.two-col{display:grid;grid-template-columns:1fr 340px;gap:16px;align-items:start;}
+.main-col{min-width:0;}
+
+/* CARD */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px;margin-bottom:14px;}
+.card-label{font-size:10px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:14px;display:flex;align-items:center;gap:6px;}
+.card-label i{font-size:14px;}
+
+/* FIELDS */
+.field{display:flex;flex-direction:column;gap:5px;}
+.field label{font-size:11px;font-weight:500;color:var(--muted);}
+.field input,.field select,.field textarea{
+  height:38px;padding:0 12px;border:1px solid var(--border);border-radius:var(--radius-sm);
+  font-size:13px;background:var(--bg);color:var(--text);transition:border-color .15s,background .15s;
+}
+.field textarea{height:auto;padding:10px 12px;resize:vertical;}
+.field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:var(--accent);background:#fff;}
+.field select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238a8780' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:32px;}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;}
+
+/* VEHICLE SELECTOR */
+.veh-filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;}
+.vf-btn{padding:6px 14px;border:1px solid var(--border);border-radius:999px;font-size:12px;font-weight:500;background:transparent;color:var(--muted);transition:all .15s;}
+.vf-btn:hover{border-color:var(--accent);color:var(--accent);}
+.vf-btn.on{background:var(--text);border-color:var(--text);color:#fff;}
+.veh-selects{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:8px;margin-bottom:10px;}
+.veh-result{background:var(--accent-bg);border:1px solid var(--accent-border);border-radius:var(--radius-sm);padding:10px 14px;font-size:13px;color:var(--accent);display:none;align-items:center;gap:8px;}
+.veh-result.vis{display:flex;}
+.veh-result i{font-size:16px;}
+
+/* ITEM TABS */
+.item-tabs{display:flex;gap:4px;background:var(--bg);padding:4px;border-radius:var(--radius-sm);margin-bottom:16px;}
+.item-tab{flex:1;height:36px;border:none;border-radius:6px;font-size:13px;font-weight:500;display:flex;align-items:center;justify-content:center;gap:7px;background:transparent;color:var(--muted);transition:all .15s;}
+.item-tab i{font-size:15px;}
+.item-tab.on{background:var(--surface);color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,.08);}
+.tab-badge{background:var(--border);border-radius:999px;padding:1px 7px;font-size:11px;font-weight:600;}
+.item-tab.on .tab-badge{background:var(--accent);color:#fff;}
+
+/* SERVICE ROW */
+.svc-cols{display:grid;grid-template-columns:1fr 65px 110px 36px;gap:6px;margin-bottom:4px;}
+.svc-row{display:grid;grid-template-columns:1fr 65px 110px 36px;gap:6px;align-items:center;padding:5px 0;border-bottom:1px solid var(--border);}
+.svc-row:last-child{border-bottom:none;}
+
+/* PRODUCT ROW */
+.prd-cols{display:grid;grid-template-columns:1fr 55px 100px 70px 95px 36px;gap:6px;margin-bottom:4px;}
+.prd-row{display:grid;grid-template-columns:1fr 55px 100px 70px 95px 36px;gap:6px;align-items:center;padding:5px 0;border-bottom:1px solid var(--border);}
+.prd-row:last-child{border-bottom:none;}
+
+.row-input{width:100%;height:34px;padding:0 9px;border:1px solid transparent;border-radius:var(--radius-xs);font-size:13px;background:transparent;color:var(--text);transition:all .15s;}
+.row-input:hover{border-color:var(--border);background:var(--bg);}
+.row-input:focus{outline:none;border-color:var(--accent);background:#fff;}
+.row-input.r{text-align:right;}
+.row-total{font-size:13px;font-weight:500;text-align:right;color:var(--text);font-family:var(--mono);padding-right:2px;}
+.col-lbl{font-size:10px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);text-align:right;}
+.col-lbl.l{text-align:left;}
+.rm-btn{width:30px;height:30px;border:none;background:none;border-radius:6px;color:var(--muted);display:flex;align-items:center;justify-content:center;transition:all .15s;font-size:16px;}
+.rm-btn:hover{background:var(--red-bg);color:var(--red);}
+.add-row-btn{width:100%;height:34px;border:1.5px dashed var(--border);background:none;border-radius:var(--radius-sm);font-size:13px;color:var(--muted);display:flex;align-items:center;justify-content:center;gap:6px;margin-top:8px;transition:all .15s;}
+.add-row-btn:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-bg);}
+.mk-tag{display:inline-flex;align-items:center;gap:4px;background:var(--yellow-bg);border:1px solid var(--yellow-border);border-radius:4px;padding:2px 7px;font-size:10px;font-weight:600;color:var(--yellow);margin-bottom:10px;}
+
+/* AUTOCOMPLETE */
+.ac-wrap{position:relative;}
+.ac-list{position:absolute;top:100%;left:0;right:0;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);box-shadow:0 4px 16px rgba(0,0,0,.1);z-index:200;max-height:180px;overflow-y:auto;display:none;}
+.ac-list.vis{display:block;}
+.ac-item{padding:8px 12px;font-size:13px;cursor:pointer;transition:background .1s;border-bottom:1px solid var(--border);}
+.ac-item:last-child{border-bottom:none;}
+.ac-item:hover{background:var(--bg);}
+.ac-item strong{color:var(--accent);}
+.ac-item small{color:var(--muted);font-size:11px;display:block;margin-top:1px;}
+
+/* PAYMENT */
+.pay-sep{font-size:10px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);display:flex;align-items:center;gap:8px;margin:16px 0 10px;}
+.pay-sep::after{content:'';flex:1;height:1px;background:var(--border);}
+.pay-pills{display:flex;flex-wrap:wrap;gap:6px;}
+.pay-pill{padding:6px 13px;border:1px solid var(--border);border-radius:999px;font-size:12px;font-weight:500;background:transparent;color:var(--muted);transition:all .15s;display:flex;align-items:center;gap:5px;}
+.pay-pill:hover{border-color:var(--accent);color:var(--accent);}
+.pay-pill.on{background:var(--accent);border-color:var(--accent);color:#fff;}
+.pay-pill i{font-size:14px;}
+
+/* VALIDITY */
+.vp-wrap{display:flex;gap:6px;flex-wrap:wrap;}
+.vp{padding:6px 13px;border:1px solid var(--border);border-radius:999px;font-size:12px;font-weight:500;background:transparent;color:var(--muted);transition:all .15s;}
+.vp:hover{border-color:var(--text);color:var(--text);}
+.vp.on{background:var(--text);color:#fff;border-color:var(--text);}
+
+/* SIDEBAR */
+.summary-card{background:var(--text);border-radius:var(--radius);padding:20px;color:#fff;margin-bottom:14px;position:sticky;top:68px;}
+.s-title{font-size:10px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;opacity:.45;margin-bottom:16px;}
+.s-line{display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.1);font-size:13px;}
+.s-line:last-of-type{border-bottom:none;}
+.s-lbl{opacity:.6;}
+.s-val{font-family:var(--mono);}
+.s-total-row{margin-top:14px;padding-top:14px;border-top:1px solid rgba(255,255,255,.15);display:flex;justify-content:space-between;align-items:center;}
+.s-total-lbl{font-size:14px;font-weight:500;}
+.s-total-val{font-size:24px;font-weight:600;font-family:var(--mono);}
+.disc-row{display:flex;align-items:center;gap:8px;margin-top:12px;}
+.disc-row label{font-size:12px;opacity:.6;}
+.disc-inp{width:56px;height:30px;padding:0 8px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-radius:6px;color:#fff;font-size:13px;text-align:center;font-family:var(--mono);}
+.disc-inp:focus{outline:none;border-color:rgba(255,255,255,.5);}
+.gen-btn{width:100%;height:44px;background:#fff;color:var(--text);border:none;border-radius:var(--radius-sm);font-size:14px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px;margin-top:16px;transition:opacity .15s;}
+.gen-btn:hover{opacity:.88;}
+
+/* HISTORY SIDEBAR */
+.hist-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;}
+.hist-head{padding:12px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+.hist-title{font-size:11px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);}
+.hist-badge{font-size:11px;background:var(--bg);border:1px solid var(--border);border-radius:999px;padding:2px 9px;color:var(--muted);}
+.hist-list{max-height:360px;overflow-y:auto;}
+.hist-row{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;padding:11px 16px;border-bottom:1px solid var(--border);cursor:pointer;transition:background .12s;}
+.hist-row:last-child{border-bottom:none;}
+.hist-row:hover{background:var(--bg);}
+.hist-orc{font-size:11px;font-weight:600;color:var(--muted);font-family:var(--mono);}
+.hist-cli{font-size:13px;font-weight:500;margin-top:1px;}
+.hist-meta{font-size:11px;color:var(--muted);}
+.hist-val{font-size:13px;font-weight:600;font-family:var(--mono);text-align:right;}
+.hist-right{display:flex;flex-direction:column;align-items:flex-end;gap:4px;}
+.sdot{display:inline-flex;align-items:center;gap:3px;font-size:10px;font-weight:600;border-radius:999px;padding:2px 7px;}
+.s-pend{background:var(--amber-bg);color:var(--amber);}
+.s-appr{background:var(--green-bg);color:var(--green);}
+.s-reje{background:var(--red-bg);color:var(--red);}
+.empty-hist{padding:24px 16px;text-align:center;font-size:13px;color:var(--muted);}
+
+/* PREVIEW */
+.preview-wrap{display:none;margin-top:14px;}
+.preview-wrap.vis{display:block;}
+.preview-outer{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;}
+.pv-head{background:var(--text);color:#fff;padding:20px 24px;display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:10px;}
+.pv-oficina{font-size:18px;font-weight:600;}
+.pv-num{font-size:12px;font-family:var(--mono);opacity:.5;margin-top:3px;}
+.pv-meta{text-align:right;font-size:12px;opacity:.6;line-height:1.8;}
+.pv-body{padding:22px 24px;}
+.pv-duo{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-bottom:20px;}
+.pv-blbl{font-size:10px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:5px;}
+.pv-bname{font-size:14px;font-weight:600;margin-bottom:2px;}
+.pv-binfo{font-size:12px;color:var(--muted);line-height:1.7;}
+.pv-sec{margin-bottom:16px;}
+.pv-sec-lbl{font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:8px;display:flex;align-items:center;gap:6px;}
+.pv-sec-lbl::after{content:'';flex:1;height:1px;background:var(--border);}
+.pv-table{width:100%;border-collapse:collapse;font-size:13px;}
+.pv-table th{font-size:10px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding:5px 8px;text-align:left;border-bottom:1.5px solid var(--border);}
+.pv-table th.r{text-align:right;}
+.pv-table td{padding:7px 8px;border-bottom:1px solid var(--border);}
+.pv-table tr:last-child td{border-bottom:none;}
+.pv-table td.r{text-align:right;font-family:var(--mono);}
+.pv-totals{display:flex;justify-content:flex-end;margin-top:10px;}
+.pv-ti{text-align:right;}
+.pv-tl{font-size:13px;color:var(--muted);margin-bottom:3px;}
+.pv-tf{font-size:20px;font-weight:700;font-family:var(--mono);}
+.pv-footer{margin-top:18px;padding-top:16px;border-top:1px solid var(--border);display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.pv-fl{font-size:10px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:4px;}
+.pv-fv{font-size:13px;}
+.status-row{display:flex;gap:8px;margin-top:16px;padding-top:16px;border-top:1px solid var(--border);}
+.st-btn{flex:1;height:36px;border:1.5px solid var(--border);background:transparent;border-radius:var(--radius-sm);font-size:12px;font-weight:500;display:flex;align-items:center;justify-content:center;gap:5px;color:var(--muted);transition:all .15s;}
+.st-btn:hover{border-color:var(--text);color:var(--text);}
+.st-btn.approved{background:var(--green-bg);border-color:var(--green);color:var(--green);}
+.st-btn.rejected{background:var(--red-bg);border-color:var(--red);color:var(--red);}
+.pv-actions{padding:12px 24px;border-top:1px solid var(--border);background:var(--bg);display:flex;gap:8px;flex-wrap:wrap;}
+.btn-pdf{height:38px;padding:0 15px;background:var(--red);color:#fff;border:none;border-radius:var(--radius-sm);font-size:13px;font-weight:500;display:flex;align-items:center;gap:6px;transition:opacity .15s;}
+.btn-pdf:hover{opacity:.88;}
+.btn-wpp{height:38px;padding:0 15px;background:#25d366;color:#fff;border:none;border-radius:var(--radius-sm);font-size:13px;font-weight:500;display:flex;align-items:center;gap:6px;transition:opacity .15s;}
+.btn-wpp:hover{opacity:.88;}
+.btn-edit{height:38px;padding:0 15px;background:transparent;border:1px solid var(--border);border-radius:var(--radius-sm);font-size:13px;font-weight:500;color:var(--muted);display:flex;align-items:center;gap:6px;transition:all .15s;}
+.btn-edit:hover{background:var(--surface);color:var(--text);}
+
+/* ESTOQUE PAGE */
+.stk-toolbar{display:flex;align-items:center;gap:10px;margin-bottom:16px;flex-wrap:wrap;}
+.stk-search{flex:1;min-width:200px;height:38px;padding:0 12px 0 36px;border:1px solid var(--border);border-radius:var(--radius-sm);font-size:13px;background:var(--surface);color:var(--text);}
+.stk-search:focus{outline:none;border-color:var(--accent);}
+.stk-search-wrap{position:relative;flex:1;}
+.stk-search-wrap i{position:absolute;left:11px;top:50%;transform:translateY(-50%);font-size:16px;color:var(--muted);pointer-events:none;}
+.stk-add-btn{height:38px;padding:0 16px;background:var(--accent);color:#fff;border:none;border-radius:var(--radius-sm);font-size:13px;font-weight:500;display:flex;align-items:center;gap:6px;white-space:nowrap;}
+.stk-add-btn:hover{opacity:.88;}
+.stk-table{width:100%;border-collapse:collapse;font-size:13px;}
+.stk-table th{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding:8px 10px;text-align:left;border-bottom:1.5px solid var(--border);white-space:nowrap;}
+.stk-table th.r{text-align:right;}
+.stk-table td{padding:9px 10px;border-bottom:1px solid var(--border);vertical-align:middle;}
+.stk-table tr:last-child td{border-bottom:none;}
+.stk-table td.r{text-align:right;font-family:var(--mono);}
+.stk-table tr:hover td{background:var(--bg);}
+.stk-empty{padding:32px;text-align:center;color:var(--muted);font-size:13px;}
+.stk-empty i{font-size:32px;display:block;margin-bottom:8px;opacity:.3;}
+.stk-badge{display:inline-flex;align-items:center;border-radius:999px;padding:2px 8px;font-size:11px;font-weight:600;}
+.stk-ok{background:var(--green-bg);color:var(--green);}
+.stk-low{background:var(--amber-bg);color:var(--amber);}
+.stk-zero{background:var(--red-bg);color:var(--red);}
+.stk-edit-inp{width:70px;height:28px;padding:0 7px;border:1px solid var(--border);border-radius:var(--radius-xs);font-size:12px;text-align:right;font-family:var(--mono);}
+.stk-edit-inp:focus{outline:none;border-color:var(--accent);}
+.stk-action{width:28px;height:28px;border:none;background:none;border-radius:6px;color:var(--muted);display:flex;align-items:center;justify-content:center;font-size:15px;}
+.stk-action:hover{background:var(--red-bg);color:var(--red);}
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:300;align-items:center;justify-content:center;}
+.modal-bg.vis{display:flex;}
+.modal{background:var(--surface);border-radius:var(--radius);padding:24px;width:100%;max-width:420px;box-shadow:0 8px 32px rgba(0,0,0,.15);}
+.modal-title{font-size:15px;font-weight:600;margin-bottom:18px;display:flex;align-items:center;gap:8px;}
+.modal-title i{font-size:18px;color:var(--accent);}
+.modal-fields{display:flex;flex-direction:column;gap:12px;margin-bottom:20px;}
+.modal-footer{display:flex;gap:8px;justify-content:flex-end;}
+.btn-cancel{height:36px;padding:0 14px;background:transparent;border:1px solid var(--border);border-radius:var(--radius-sm);font-size:13px;font-weight:500;color:var(--muted);}
+.btn-confirm{height:36px;padding:0 16px;background:var(--accent);color:#fff;border:none;border-radius:var(--radius-sm);font-size:13px;font-weight:500;}
+
+/* PRODUCT HISTORY PAGE */
+.prod-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;}
+.prod-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);padding:14px;transition:border-color .15s;cursor:pointer;}
+.prod-card:hover{border-color:var(--accent);}
+.prod-card-name{font-size:13px;font-weight:500;margin-bottom:4px;}
+.prod-card-meta{font-size:11px;color:var(--muted);}
+.prod-card-val{font-size:14px;font-weight:600;font-family:var(--mono);margin-top:8px;color:var(--accent);}
+.prod-card-uses{font-size:11px;color:var(--muted);margin-top:2px;}
+.cat-badge{display:inline-block;font-size:10px;font-weight:600;border-radius:4px;padding:2px 6px;margin-bottom:6px;}
+.cat-filtros{background:#dbeafe;color:#1e40af;}
+.cat-oleo{background:#fef9c3;color:#854d0e;}
+.cat-freios{background:#fce7f3;color:#9d174d;}
+.cat-eletrica{background:#e0e7ff;color:#3730a3;}
+.cat-suspensao{background:#dcfce7;color:#166534;}
+.cat-motor{background:#fee2e2;color:#991b1b;}
+.cat-transmissao{background:#fef3c7;color:#92400e;}
+.cat-outros{background:#f3f4f6;color:#374151;}
+
+/* TOAST */
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(70px);background:var(--text);color:#fff;border-radius:999px;padding:10px 20px;font-size:13px;display:flex;align-items:center;gap:8px;transition:transform .25s;z-index:9999;pointer-events:none;box-shadow:0 4px 16px rgba(0,0,0,.2);}
+.toast.show{transform:translateX(-50%) translateY(0);}
+
+@media(max-width:900px){
+  .two-col{grid-template-columns:1fr;}
+  .summary-card{position:static;}
+  .veh-selects{grid-template-columns:1fr 1fr;}
+  .prd-cols,.prd-row{grid-template-columns:1fr 50px 90px 60px 85px 30px;}
+  .pv-duo,.pv-footer{grid-template-columns:1fr;}
+  .prod-grid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr));}
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="top-nav">
+  <a class="nav-logo" href="#">
+    <div class="nav-logo-icon"><i class="ti ti-car" aria-hidden="true"></i></div>
+    <span class="nav-logo-text">AutoOrç</span>
+  </a>
+  <div class="nav-tabs">
+    <button class="nav-tab on" onclick="goPage('orcamento',this)"><i class="ti ti-file-text" aria-hidden="true"></i> Orçamento</button>
+    <button class="nav-tab" onclick="goPage('produtos',this)"><i class="ti ti-package" aria-hidden="true"></i> Produtos</button>
+    <button class="nav-tab" onclick="goPage('estoque',this)"><i class="ti ti-box" aria-hidden="true"></i> Estoque</button>
+  </div>
+  <span class="nav-right" id="today-lbl"></span>
+</nav>
+
+<!-- ===================== PAGE: ORÇAMENTO ===================== -->
+<div class="page on" id="page-orcamento">
+<div class="two-col">
+<div class="main-col">
+
+  <!-- CLIENTE -->
+  <div class="card">
+    <div class="card-label"><i class="ti ti-user-circle" aria-hidden="true"></i> Cliente</div>
+    <div class="g3" style="margin-bottom:10px;">
+      <div class="field" style="grid-column:1/3;"><label>Nome</label><input id="cli-nome" placeholder="Ex: Carlos Mendonça"></div>
+      <div class="field"><label>Telefone / WhatsApp</label><input id="cli-tel" placeholder="(85) 99999-9999"></div>
+    </div>
+    <div class="g3">
+      <div class="field"><label>CPF / CNPJ</label><input id="cli-doc" placeholder="000.000.000-00"></div>
+      <div class="field"><label>E-mail</label><input id="cli-email" placeholder="email@exemplo.com"></div>
+      <div class="field"><label>Cidade / UF</label><input id="cli-cidade" placeholder="Fortaleza / CE"></div>
+    </div>
+  </div>
+
+  <!-- VEÍCULO -->
+  <div class="card">
+    <div class="card-label"><i class="ti ti-steering-wheel" aria-hidden="true"></i> Veículo</div>
+    <div class="veh-filters" id="veh-filters">
+      <span style="font-size:11px;font-weight:500;color:var(--muted);align-self:center;">Categoria:</span>
+      <button class="vf-btn on" data-cat="todos" onclick="setVehCat(this)">Todos</button>
+      <button class="vf-btn" data-cat="passeio" onclick="setVehCat(this)">Passeio</button>
+      <button class="vf-btn" data-cat="pickup" onclick="setVehCat(this)">Pickup</button>
+      <button class="vf-btn" data-cat="leve" onclick="setVehCat(this)">Leve</button>
+      <button class="vf-btn" data-cat="pesado" onclick="setVehCat(this)">Pesado</button>
+    </div>
+    <div class="veh-selects">
+      <div class="field"><label>Marca</label>
+        <select id="sel-marca" onchange="onMarca()"><option value="">Selecionar marca</option></select>
+      </div>
+      <div class="field"><label>Modelo</label>
+        <select id="sel-modelo" onchange="onModelo()"><option value="">Selecionar modelo</option></select>
+      </div>
+      <div class="field"><label>Motor</label>
+        <select id="sel-motor" onchange="onMotor()"><option value="">Selecionar motor</option></select>
+      </div>
+      <div class="field"><label>Ano</label>
+        <input id="vei-ano" placeholder="Ex: 2020/2021">
+      </div>
+    </div>
+    <div class="veh-result" id="veh-result">
+      <i class="ti ti-check" aria-hidden="true"></i>
+      <span id="veh-result-txt"></span>
+    </div>
+    <div class="g4" style="margin-top:10px;">
+      <div class="field"><label>Placa</label><input id="placa" placeholder="ABC1234" style="text-transform:uppercase;font-family:var(--mono);letter-spacing:.1em;font-weight:600;"></div>
+      <div class="field"><label>Cor</label><input id="vei-cor" placeholder="Prata"></div>
+      <div class="field"><label>Quilometragem</label><input id="vei-km" placeholder="85.000 km"></div>
+      <div class="field"><label>Chassi (últ. 5)</label><input id="vei-chassi" placeholder="00000"></div>
+    </div>
+  </div>
+
+  <!-- ITENS -->
+  <div class="card">
+    <div class="card-label"><i class="ti ti-list-check" aria-hidden="true"></i> Itens</div>
+    <div class="item-tabs">
+      <button class="item-tab on" id="itab-svc" onclick="swItab('svc')">
+        <i class="ti ti-tool" aria-hidden="true"></i> Serviços <span class="tab-badge" id="cnt-svc">0</span>
+      </button>
+      <button class="item-tab" id="itab-prd" onclick="swItab('prd')">
+        <i class="ti ti-package" aria-hidden="true"></i> Peças <span class="tab-badge" id="cnt-prd">0</span>
+      </button>
+    </div>
+
+    <!-- SERVIÇOS -->
+    <div id="ipane-svc">
+      <div class="svc-cols">
+        <div class="col-lbl l">Descrição</div>
+        <div class="col-lbl">Qtd</div>
+        <div class="col-lbl">Valor (R$)</div>
+        <div></div>
+      </div>
+      <div id="body-svc"></div>
+      <button class="add-row-btn" onclick="addSvc()"><i class="ti ti-plus" aria-hidden="true"></i> Adicionar serviço</button>
+    </div>
+
+    <!-- PEÇAS -->
+    <div id="ipane-prd" style="display:none;">
+      <div class="mk-tag"><i class="ti ti-lock" aria-hidden="true" style="font-size:11px;"></i> Markup — uso interno</div>
+      <div class="prd-cols">
+        <div class="col-lbl l">Descrição</div>
+        <div class="col-lbl">Qtd</div>
+        <div class="col-lbl">Custo (R$)</div>
+        <div class="col-lbl">Markup %</div>
+        <div class="col-lbl">Venda (R$)</div>
+        <div></div>
+      </div>
+      <div id="body-prd"></div>
+      <button class="add-row-btn" onclick="addPrd()"><i class="ti ti-plus" aria-hidden="true"></i> Adicionar peça</button>
+    </div>
+  </div>
+
+  <!-- PAGAMENTO -->
+  <div class="card">
+    <div class="card-label"><i class="ti ti-credit-card" aria-hidden="true"></i> Formas de pagamento</div>
+    <div class="pay-sep">Serviços</div>
+    <div class="pay-pills" id="ppills-svc">
+      <button class="pay-pill" data-g="svc" data-v="Pix" onclick="togPay(this)"><i class="ti ti-qrcode" aria-hidden="true"></i> Pix</button>
+      <button class="pay-pill" data-g="svc" data-v="Dinheiro" onclick="togPay(this)"><i class="ti ti-cash" aria-hidden="true"></i> Dinheiro</button>
+      <button class="pay-pill" data-g="svc" data-v="Débito" onclick="togPay(this)"><i class="ti ti-credit-card" aria-hidden="true"></i> Débito</button>
+      <button class="pay-pill" data-g="svc" data-v="Crédito" onclick="togPay(this)"><i class="ti ti-credit-card" aria-hidden="true"></i> Crédito</button>
+      <button class="pay-pill" data-g="svc" data-v="Boleto" onclick="togPay(this)"><i class="ti ti-receipt" aria-hidden="true"></i> Boleto</button>
+    </div>
+    <div id="parc-svc" style="display:none;margin-top:10px;">
+      <div class="field" style="max-width:220px;"><label>Parcelamento serviços</label>
+        <select id="parcelas-svc"><option>1x sem juros</option><option>2x sem juros</option><option>3x sem juros</option><option>4x sem juros</option><option>6x sem juros</option><option>6x com juros</option><option>10x com juros</option><option>12x com juros</option></select>
+      </div>
+    </div>
+    <div class="pay-sep" style="margin-top:18px;">Peças</div>
+    <div class="pay-pills" id="ppills-prd">
+      <button class="pay-pill" data-g="prd" data-v="Pix" onclick="togPay(this)"><i class="ti ti-qrcode" aria-hidden="true"></i> Pix</button>
+      <button class="pay-pill" data-g="prd" data-v="Dinheiro" onclick="togPay(this)"><i class="ti ti-cash" aria-hidden="true"></i> Dinheiro</button>
+      <button class="pay-pill" data-g="prd" data-v="Débito" onclick="togPay(this)"><i class="ti ti-credit-card" aria-hidden="true"></i> Débito</button>
+      <button class="pay-pill" data-g="prd" data-v="Crédito" onclick="togPay(this)"><i class="ti ti-credit-card" aria-hidden="true"></i> Crédito</button>
+      <button class="pay-pill" data-g="prd" data-v="Boleto" onclick="togPay(this)"><i class="ti ti-receipt" aria-hidden="true"></i> Boleto</button>
+    </div>
+    <div id="parc-prd" style="display:none;margin-top:10px;">
+      <div class="field" style="max-width:220px;"><label>Parcelamento peças</label>
+        <select id="parcelas-prd"><option>1x sem juros</option><option>2x sem juros</option><option>3x sem juros</option><option>4x sem juros</option><option>6x sem juros</option><option>6x com juros</option><option>10x com juros</option><option>12x com juros</option></select>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONFIG -->
+  <div class="card">
+    <div class="card-label"><i class="ti ti-settings-2" aria-hidden="true"></i> Configurações</div>
+    <div class="g2" style="margin-bottom:14px;">
+      <div class="field"><label>Nome da oficina</label><input id="oficina" placeholder="Ex: Auto Center Silva"></div>
+      <div class="field"><label>Validade</label>
+        <div class="vp-wrap">
+          <button class="vp" data-d="3" onclick="selV(this)">3 dias</button>
+          <button class="vp on" data-d="7" onclick="selV(this)">7 dias</button>
+          <button class="vp" data-d="15" onclick="selV(this)">15 dias</button>
+          <button class="vp" data-d="30" onclick="selV(this)">30 dias</button>
+        </div>
+      </div>
+    </div>
+    <div class="field"><label>Observações</label><textarea id="obs" rows="2" placeholder="Garantia, prazo, condições especiais..."></textarea></div>
+  </div>
+
+  <!-- PREVIEW -->
+  <div class="preview-wrap" id="preview-wrap">
+    <div class="card-label" style="margin-bottom:10px;"><i class="ti ti-file-check" aria-hidden="true"></i> Orçamento gerado</div>
+    <div class="preview-outer">
+      <div class="pv-head">
+        <div><div class="pv-oficina" id="pv-oficina"></div><div class="pv-num" id="pv-num"></div></div>
+        <div class="pv-meta" id="pv-meta"></div>
+      </div>
+      <div class="pv-body">
+        <div class="pv-duo">
+          <div><div class="pv-blbl">Cliente</div><div class="pv-bname" id="pv-cnom"></div><div class="pv-binfo" id="pv-cinf"></div></div>
+          <div><div class="pv-blbl">Veículo</div><div class="pv-bname" id="pv-vnom"></div><div class="pv-binfo" id="pv-vinf"></div></div>
+        </div>
+        <div id="pv-svc-sec"></div>
+        <div id="pv-prd-sec"></div>
+        <div class="pv-totals">
+          <div class="pv-ti">
+            <div class="pv-tl" id="pv-tsvc"></div>
+            <div class="pv-tl" id="pv-tprd"></div>
+            <div class="pv-tl" id="pv-tdesc" style="color:var(--red);"></div>
+            <div class="pv-tf" id="pv-ttot"></div>
+          </div>
+        </div>
+        <div class="pv-footer">
+          <div><div class="pv-fl">Pgto serviços</div><div class="pv-fv" id="pv-paysvc"></div></div>
+          <div><div class="pv-fl">Pgto peças</div><div class="pv-fv" id="pv-payprd"></div></div>
+          <div><div class="pv-fl">Validade</div><div class="pv-fv" id="pv-val"></div></div>
+          <div id="pv-obs-block"><div class="pv-fl">Obs</div><div class="pv-fv" style="color:var(--muted);" id="pv-obs"></div></div>
+        </div>
+        <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border);">
+          <div style="font-size:10px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:8px;">Status</div>
+          <div class="status-row">
+            <button class="st-btn" id="st-pend" onclick="setSt('pend')"><i class="ti ti-clock" aria-hidden="true"></i> Aguardando</button>
+            <button class="st-btn" id="st-appr" onclick="setSt('appr')"><i class="ti ti-circle-check" aria-hidden="true"></i> Aprovado</button>
+            <button class="st-btn" id="st-reje" onclick="setSt('reje')"><i class="ti ti-circle-x" aria-hidden="true"></i> Reprovado</button>
+          </div>
+        </div>
+      </div>
+      <div class="pv-actions">
+        <button class="btn-pdf" onclick="exportPDF()"><i class="ti ti-file-type-pdf" aria-hidden="true"></i> Exportar PDF</button>
+        <button class="btn-wpp" onclick="copWpp()"><i class="ti ti-brand-whatsapp" aria-hidden="true"></i> WhatsApp</button>
+        <button class="btn-edit" onclick="document.getElementById('preview-wrap').classList.remove('vis')"><i class="ti ti-pencil" aria-hidden="true"></i> Editar</button>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /main-col -->
+
+<!-- SIDEBAR -->
+<div>
+  <div class="summary-card">
+    <div class="s-title">Resumo</div>
+    <div class="s-line"><span class="s-lbl"><i class="ti ti-tool" aria-hidden="true"></i> Serviços</span><span class="s-val" id="s-svc">R$ 0,00</span></div>
+    <div class="s-line"><span class="s-lbl"><i class="ti ti-package" aria-hidden="true"></i> Peças</span><span class="s-val" id="s-prd">R$ 0,00</span></div>
+    <div class="s-line" id="s-mk-row" style="display:none;">
+      <span class="s-lbl" style="display:flex;align-items:center;gap:5px;"><span style="background:#fef9c3;color:#854d0e;border-radius:4px;padding:1px 5px;font-size:10px;font-weight:700;">MK</span>Margem</span>
+      <span class="s-val" id="s-mk" style="color:#fde047;"></span>
+    </div>
+    <div class="disc-row">
+      <label>Desconto</label>
+      <input class="disc-inp" id="desconto" type="number" min="0" max="100" value="0" oninput="calc()">
+      <span style="font-size:13px;opacity:.5;">%</span>
+    </div>
+    <div class="s-total-row">
+      <span class="s-total-lbl">Total</span>
+      <span class="s-total-val" id="s-total">R$ 0,00</span>
+    </div>
+    <div style="margin-top:12px;">
+      <div style="font-size:11px;opacity:.5;margin-bottom:4px;">Validade</div>
+      <div style="font-size:13px;opacity:.7;" id="valid-lbl"></div>
+    </div>
+    <button class="gen-btn" onclick="gerar()"><i class="ti ti-file-check" aria-hidden="true"></i> Gerar orçamento</button>
+  </div>
+
+  <div class="hist-card">
+    <div class="hist-head">
+      <span class="hist-title">Últimos orçamentos</span>
+      <span class="hist-badge" id="hist-cnt">0</span>
+    </div>
+    <div class="hist-list" id="hist-list">
+      <div class="empty-hist"><i class="ti ti-inbox" style="font-size:28px;display:block;margin-bottom:6px;opacity:.3;"></i>Nenhum orçamento</div>
+    </div>
+  </div>
+</div>
+</div><!-- /two-col -->
+</div><!-- /page-orcamento -->
+
+<!-- ===================== PAGE: PRODUTOS ===================== -->
+<div class="page" id="page-produtos">
+  <div class="card-label" style="margin-bottom:14px;"><i class="ti ti-package" aria-hidden="true"></i> Produtos registrados</div>
+  <div class="stk-toolbar">
+    <div class="stk-search-wrap">
+      <i class="ti ti-search" aria-hidden="true"></i>
+      <input class="stk-search" id="prod-search" placeholder="Buscar produto..." oninput="renderProdutos()">
+    </div>
+    <select id="prod-cat-filter" onchange="renderProdutos()" style="height:38px;padding:0 12px;border:1px solid var(--border);border-radius:var(--radius-sm);font-size:13px;background:var(--surface);color:var(--text);">
+      <option value="">Todas as categorias</option>
+      <option>Filtros</option><option>Óleo</option><option>Freios</option>
+      <option>Elétrica</option><option>Suspensão</option><option>Motor</option>
+      <option>Transmissão</option><option>Outros</option>
+    </select>
+  </div>
+  <div class="prod-grid" id="prod-grid">
+    <div class="empty-hist" style="grid-column:1/-1;"><i class="ti ti-box" style="font-size:28px;display:block;margin-bottom:6px;opacity:.3;"></i>Nenhum produto ainda. Adicione peças nos orçamentos.</div>
+  </div>
+</div>
+
+<!-- ===================== PAGE: ESTOQUE ===================== -->
+<div class="page" id="page-estoque">
+  <div class="stk-toolbar">
+    <div class="stk-search-wrap">
+      <i class="ti ti-search" aria-hidden="true"></i>
+      <input class="stk-search" id="stk-search" placeholder="Buscar no estoque..." oninput="renderEstoque()">
+    </div>
+    <button class="stk-add-btn" onclick="openStkModal()"><i class="ti ti-plus" aria-hidden="true"></i> Novo item</button>
+  </div>
+  <div class="card" style="padding:0;overflow:hidden;">
+    <table class="stk-table">
+      <thead><tr>
+        <th>Produto</th>
+        <th>Categoria</th>
+        <th class="r">Custo</th>
+        <th class="r">Markup</th>
+        <th class="r">Venda</th>
+        <th class="r">Estoque</th>
+        <th>Status</th>
+        <th>Ação</th>
+      </tr></thead>
+      <tbody id="stk-body"></tbody>
+    </table>
+    <div class="stk-empty" id="stk-empty" style="display:none;"><i class="ti ti-box"></i>Nenhum item no estoque</div>
+  </div>
+</div>
+
+<!-- MODAL ESTOQUE -->
+<div class="modal-bg" id="stk-modal">
+  <div class="modal">
+    <div class="modal-title"><i class="ti ti-box" aria-hidden="true"></i> <span id="modal-title-txt">Novo item de estoque</span></div>
+    <div class="modal-fields">
+      <input type="hidden" id="modal-id">
+      <div class="field"><label>Nome do produto</label><input id="modal-nome" placeholder="Ex: Filtro de óleo Mann W712"></div>
+      <div class="field"><label>Categoria</label>
+        <select id="modal-cat">
+          <option>Filtros</option><option>Óleo</option><option>Freios</option>
+          <option>Elétrica</option><option>Suspensão</option><option>Motor</option>
+          <option>Transmissão</option><option>Outros</option>
+        </select>
+      </div>
+      <div class="g3">
+        <div class="field"><label>Custo (R$)</label><input id="modal-custo" type="number" min="0" step="0.01" placeholder="0,00"></div>
+        <div class="field"><label>Markup (%)</label><input id="modal-markup" type="number" min="0" step="1" placeholder="30"></div>
+        <div class="field"><label>Qtd em estoque</label><input id="modal-qtd" type="number" min="0" placeholder="0"></div>
+      </div>
+      <div class="field"><label>Qtd mínima (alerta)</label><input id="modal-min" type="number" min="0" placeholder="2"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="closeStkModal()">Cancelar</button>
+      <button class="btn-confirm" onclick="saveStkItem()">Salvar</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"><i class="ti ti-check"></i><span id="toast-msg"></span></div>
+
+<script>
+/* ============================================================
+   BANCO DE VEÍCULOS
+   Estrutura: {marca, modelo, motor, cat: passeio|pickup|leve|pesado}
+   ============================================================ */
+const VEICULOS=[
+  // PASSEIO NACIONAIS
+  {marca:'Chevrolet',modelo:'Onix',motor:'1.0 Turbo',cat:'passeio'},
+  {marca:'Chevrolet',modelo:'Onix',motor:'1.0 Aspirado',cat:'passeio'},
+  {marca:'Chevrolet',modelo:'Cruze',motor:'1.4 Turbo',cat:'passeio'},
+  {marca:'Chevrolet',modelo:'Tracker',motor:'1.0 Turbo',cat:'passeio'},
+  {marca:'Chevrolet',modelo:'Spin',motor:'1.0 Turbo',cat:'passeio'},
+  {marca:'Fiat',modelo:'Argo',motor:'1.0 Firefly',cat:'passeio'},
+  {marca:'Fiat',modelo:'Argo',motor:'1.3 Firefly',cat:'passeio'},
+  {marca:'Fiat',modelo:'Cronos',motor:'1.0 Firefly',cat:'passeio'},
+  {marca:'Fiat',modelo:'Cronos',motor:'1.3 Firefly',cat:'passeio'},
+  {marca:'Fiat',modelo:'Pulse',motor:'1.0 Turbo',cat:'passeio'},
+  {marca:'Fiat',modelo:'Fastback',motor:'1.0 Turbo',cat:'passeio'},
+  {marca:'Fiat',modelo:'Mobi',motor:'1.0 Firefly',cat:'passeio'},
+  {marca:'Volkswagen',modelo:'Polo',motor:'1.0 MPI',cat:'passeio'},
+  {marca:'Volkswagen',modelo:'Polo',motor:'1.0 TSI',cat:'passeio'},
+  {marca:'Volkswagen',modelo:'Virtus',motor:'1.0 TSI',cat:'passeio'},
+  {marca:'Volkswagen',modelo:'T-Cross',motor:'1.0 TSI',cat:'passeio'},
+  {marca:'Volkswagen',modelo:'Nivus',motor:'1.0 TSI',cat:'passeio'},
+  {marca:'Volkswagen',modelo:'Golf',motor:'1.4 TSI',cat:'passeio'},
+  {marca:'Hyundai',modelo:'HB20',motor:'1.0 Turbo',cat:'passeio'},
+  {marca:'Hyundai',modelo:'HB20',motor:'1.6',cat:'passeio'},
+  {marca:'Hyundai',modelo:'HB20S',motor:'1.0 Turbo',cat:'passeio'},
+  {marca:'Hyundai',modelo:'Creta',motor:'1.0 Turbo',cat:'passeio'},
+  {marca:'Hyundai',modelo:'Creta',motor:'2.0',cat:'passeio'},
+  {marca:'Honda',modelo:'Civic',motor:'1.5 Turbo',cat:'passeio'},
+  {marca:'Honda',modelo:'Civic',motor:'2.0',cat:'passeio'},
+  {marca:'Honda',modelo:'City',motor:'1.5',cat:'passeio'},
+  {marca:'Honda',modelo:'City Hatch',motor:'1.5',cat:'passeio'},
+  {marca:'Honda',modelo:'HR-V',motor:'1.5 Turbo',cat:'passeio'},
+  {marca:'Honda',modelo:'HR-V',motor:'1.8',cat:'passeio'},
+  {marca:'Honda',modelo:'WR-V',motor:'1.5',cat:'passeio'},
+  {marca:'Toyota',modelo:'Corolla',motor:'2.0',cat:'passeio'},
+  {marca:'Toyota',modelo:'Corolla',motor:'1.8 Hybrid',cat:'passeio'},
+  {marca:'Toyota',modelo:'Yaris',motor:'1.3',cat:'passeio'},
+  {marca:'Toyota',modelo:'Yaris',motor:'1.5',cat:'passeio'},
+  {marca:'Toyota',modelo:'Corolla Cross',motor:'2.0 Hybrid',cat:'passeio'},
+  {marca:'Renault',modelo:'Kwid',motor:'1.0',cat:'passeio'},
+  {marca:'Renault',modelo:'Sandero',motor:'1.0',cat:'passeio'},
+  {marca:'Renault',modelo:'Stepway',motor:'1.0 Turbo',cat:'passeio'},
+  {marca:'Renault',modelo:'Logan',motor:'1.0 Turbo',cat:'passeio'},
+  {marca:'Renault',modelo:'Duster',motor:'1.3 Turbo',cat:'passeio'},
+  {marca:'Renault',modelo:'Duster',motor:'2.0',cat:'passeio'},
+  {marca:'Nissan',modelo:'Versa',motor:'1.0 Turbo',cat:'passeio'},
+  {marca:'Nissan',modelo:'Kicks',motor:'1.6',cat:'passeio'},
+  {marca:'Nissan',modelo:'Sentra',motor:'2.0',cat:'passeio'},
+  {marca:'Jeep',modelo:'Renegade',motor:'1.0 Turbo',cat:'passeio'},
+  {marca:'Jeep',modelo:'Renegade',motor:'1.3 Turbo',cat:'passeio'},
+  {marca:'Jeep',modelo:'Compass',motor:'1.3 Turbo',cat:'passeio'},
+  {marca:'Jeep',modelo:'Compass',motor:'2.0 Diesel',cat:'passeio'},
+  {marca:'Kia',modelo:'Sportage',motor:'2.0',cat:'passeio'},
+  {marca:'Kia',modelo:'Cerato',motor:'2.0',cat:'passeio'},
+  {marca:'Kia',modelo:'Stonic',motor:'1.0 Turbo',cat:'passeio'},
+  {marca:'Peugeot',modelo:'208',motor:'1.0',cat:'passeio'},
+  {marca:'Peugeot',modelo:'2008',motor:'1.2 Turbo',cat:'passeio'},
+  {marca:'Citroën',modelo:'C3',motor:'1.0',cat:'passeio'},
+  {marca:'Citroën',modelo:'C3 Aircross',motor:'1.0 Turbo',cat:'passeio'},
+  {marca:'Mitsubishi',modelo:'Eclipse Cross',motor:'1.5 Turbo',cat:'passeio'},
+  {marca:'Mitsubishi',modelo:'ASX',motor:'2.0',cat:'passeio'},
+  {marca:'Toyota',modelo:'RAV4',motor:'2.5 Hybrid',cat:'passeio'},
+  {marca:'Honda',modelo:'CR-V',motor:'1.5 Turbo',cat:'passeio'},
+  {marca:'Volkswagen',modelo:'Tiguan',motor:'1.4 TSI',cat:'passeio'},
+  // PICKUP NACIONAIS
+  {marca:'Chevrolet',modelo:'S10',motor:'2.8 Diesel',cat:'pickup'},
+  {marca:'Chevrolet',modelo:'S10',motor:'2.5 Flex',cat:'pickup'},
+  {marca:'Ford',modelo:'Ranger',motor:'2.0 Diesel',cat:'pickup'},
+  {marca:'Ford',modelo:'Ranger',motor:'3.2 Diesel',cat:'pickup'},
+  {marca:'Volkswagen',modelo:'Amarok',motor:'3.0 V6 TDI',cat:'pickup'},
+  {marca:'Volkswagen',modelo:'Amarok',motor:'2.0 TDI',cat:'pickup'},
+  {marca:'Mitsubishi',modelo:'L200 Triton',motor:'2.4 Diesel',cat:'pickup'},
+  {marca:'Toyota',modelo:'Hilux',motor:'2.8 Diesel',cat:'pickup'},
+  {marca:'Toyota',modelo:'Hilux',motor:'2.7 Flex',cat:'pickup'},
+  {marca:'Nissan',modelo:'Frontier',motor:'2.3 Diesel',cat:'pickup'},
+  {marca:'Fiat',modelo:'Toro',motor:'1.3 Diesel',cat:'pickup'},
+  {marca:'Fiat',modelo:'Toro',motor:'2.0 Diesel',cat:'pickup'},
+  {marca:'Ram',modelo:'1500',motor:'3.6 V6',cat:'pickup'},
+  {marca:'Ram',modelo:'2500',motor:'6.7 Diesel',cat:'pickup'},
+  {marca:'Jeep',modelo:'Gladiator',motor:'3.6 V6',cat:'pickup'},
+  // LINHA LEVE
+  {marca:'Fiat',modelo:'Doblò Cargo',motor:'1.3 Firefly',cat:'leve'},
+  {marca:'Fiat',modelo:'Fiorino',motor:'1.4 Flex',cat:'leve'},
+  {marca:'Volkswagen',modelo:'Saveiro',motor:'1.6 MSI',cat:'leve'},
+  {marca:'Volkswagen',modelo:'Delivery 6.000',motor:'2.0 Flex',cat:'leve'},
+  {marca:'Renault',modelo:'Master',motor:'2.3 CDI',cat:'leve'},
+  {marca:'Iveco',modelo:'Daily 35S14',motor:'2.3 HPI',cat:'leve'},
+  {marca:'Mercedes-Benz',modelo:'Sprinter',motor:'2.1 CDI',cat:'leve'},
+  {marca:'Ford',modelo:'Transit',motor:'2.0 EcoBlue',cat:'leve'},
+  {marca:'Citroën',modelo:'Jumper',motor:'2.2 HDi',cat:'leve'},
+  {marca:'Peugeot',modelo:'Boxer',motor:'2.2 HDi',cat:'leve'},
+  {marca:'Volkswagen',modelo:'Crafter',motor:'2.0 TDI',cat:'leve'},
+  // LINHA PESADA
+  {marca:'Volkswagen',modelo:'Constellation 17.280',motor:'5.0 MWM',cat:'pesado'},
+  {marca:'Volkswagen',modelo:'Constellation 24.280',motor:'5.0 MWM',cat:'pesado'},
+  {marca:'Mercedes-Benz',modelo:'Actros 2651',motor:'OM 473',cat:'pesado'},
+  {marca:'Mercedes-Benz',modelo:'Atego 2430',motor:'OM 936',cat:'pesado'},
+  {marca:'Scania',modelo:'R 450 A4x2',motor:'DC13',cat:'pesado'},
+  {marca:'Scania',modelo:'G 410 B6x2',motor:'DC13',cat:'pesado'},
+  {marca:'Volvo',modelo:'FH 460',motor:'D13',cat:'pesado'},
+  {marca:'Volvo',modelo:'FM 370',motor:'D11',cat:'pesado'},
+  {marca:'Iveco',modelo:'Stralis Hi-Way',motor:'Cursor 13',cat:'pesado'},
+  {marca:'DAF',modelo:'XF 530',motor:'PACCAR MX-13',cat:'pesado'},
+  {marca:'MAN',modelo:'TGX 28.500',motor:'D2676',cat:'pesado'},
+  {marca:'Ford',modelo:'Cargo 2429',motor:'Cummins ISB',cat:'pesado'},
+  {marca:'Ford',modelo:'F-4000',motor:'3.9 Diesel',cat:'pesado'},
+];
+
+/* ============================================================
+   STATE
+   ============================================================ */
+const S={
+  svcs:[],prds:[],paysSvc:[],paysPrd:[],vdays:7,orcNum:'',status:'pend',
+  history:[],vehCat:'todos',
+};
+
+function orcId(){return'ORC-'+String(Math.floor(Math.random()*9000)+1000);}
+function fmt(n){return'R$ '+Number(n).toFixed(2).replace('.',',').replace(/\B(?=(\d{3})+(?!\d))/g,'.');}
+
+/* LS helpers */
+function lsGet(k,def){try{const v=localStorage.getItem(k);return v?JSON.parse(v):def;}catch(e){return def;}}
+function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+
+/* ============================================================
+   INIT
+   ============================================================ */
+window.addEventListener('DOMContentLoaded',()=>{
+  S.orcNum=orcId();
+  document.getElementById('today-lbl').textContent=new Date().toLocaleDateString('pt-BR',{weekday:'short',day:'numeric',month:'short',year:'numeric'});
+  updValid();
+  addSvc();addPrd();
+  buildMarcas();
+  S.history=lsGet('orc_hist',[]);
+  renderHist();
+  renderEstoque();
+  renderProdutos();
+});
+
+/* ============================================================
+   NAV
+   ============================================================ */
+function goPage(id,btn){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('on'));
+  document.querySelectorAll('.nav-tab').forEach(b=>b.classList.remove('on'));
+  document.getElementById('page-'+id).classList.add('on');
+  btn.classList.add('on');
+  if(id==='produtos')renderProdutos();
+  if(id==='estoque')renderEstoque();
+}
+
+/* ============================================================
+   VEHICLE DB
+   ============================================================ */
+let curCat='todos';
+function setVehCat(btn){
+  document.querySelectorAll('.vf-btn').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+  curCat=btn.dataset.cat;
+  buildMarcas();
+  document.getElementById('sel-modelo').innerHTML='<option value="">Selecionar modelo</option>';
+  document.getElementById('sel-motor').innerHTML='<option value="">Selecionar motor</option>';
+  document.getElementById('veh-result').classList.remove('vis');
+}
+function filtered(){return curCat==='todos'?VEICULOS:VEICULOS.filter(v=>v.cat===curCat);}
+function buildMarcas(){
+  const sel=document.getElementById('sel-marca');
+  const marcas=[...new Set(filtered().map(v=>v.marca))].sort();
+  sel.innerHTML='<option value="">Selecionar marca</option>'+marcas.map(m=>`<option>${m}</option>`).join('');
+}
+function onMarca(){
+  const marca=document.getElementById('sel-marca').value;
+  const modelos=[...new Set(filtered().filter(v=>v.marca===marca).map(v=>v.modelo))].sort();
+  document.getElementById('sel-modelo').innerHTML='<option value="">Selecionar modelo</option>'+modelos.map(m=>`<option>${m}</option>`).join('');
+  document.getElementById('sel-motor').innerHTML='<option value="">Selecionar motor</option>';
+  document.getElementById('veh-result').classList.remove('vis');
+}
+function onModelo(){
+  const marca=document.getElementById('sel-marca').value;
+  const modelo=document.getElementById('sel-modelo').value;
+  const motores=[...new Set(filtered().filter(v=>v.marca===marca&&v.modelo===modelo).map(v=>v.motor))].sort();
+  document.getElementById('sel-motor').innerHTML='<option value="">Selecionar motor</option>'+motores.map(m=>`<option>${m}</option>`).join('');
+  document.getElementById('veh-result').classList.remove('vis');
+}
+function onMotor(){
+  const marca=document.getElementById('sel-marca').value;
+  const modelo=document.getElementById('sel-modelo').value;
+  const motor=document.getElementById('sel-motor').value;
+  if(marca&&modelo&&motor){
+    const txt=marca+' '+modelo+' — '+motor;
+    document.getElementById('veh-result-txt').textContent=txt;
+    document.getElementById('veh-result').classList.add('vis');
+  }
+}
+
+/* ============================================================
+   ITEM TABS
+   ============================================================ */
+function swItab(t){
+  document.getElementById('ipane-svc').style.display=t==='svc'?'block':'none';
+  document.getElementById('ipane-prd').style.display=t==='prd'?'block':'none';
+  document.getElementById('itab-svc').className='item-tab'+(t==='svc'?' on':'');
+  document.getElementById('itab-prd').className='item-tab'+(t==='prd'?' on':'');
+}
+
+/* ============================================================
+   SERVICES
+   ============================================================ */
+function addSvc(){
+  const id=Date.now()+Math.random();
+  S.svcs.push({id,desc:'',qty:1,val:0});
+  renderSvcs();
+}
+function removeSvc(id){S.svcs=S.svcs.filter(i=>i.id!==id);renderSvcs();calc();}
+function renderSvcs(){
+  const cont=document.getElementById('body-svc');
+  cont.innerHTML='';
+  S.svcs.forEach(item=>{
+    const div=document.createElement('div');div.className='svc-row';
+    div.innerHTML=`
+      <input class="row-input" type="text" placeholder="Ex: Troca de pastilha" value="${item.desc}" oninput="updSvc(${item.id},'desc',this.value)">
+      <input class="row-input r" type="number" min="1" value="${item.qty}" oninput="updSvc(${item.id},'qty',this.value)">
+      <input class="row-input r" type="number" min="0" step="0.01" value="${item.val>0?item.val:''}" placeholder="0,00" oninput="updSvc(${item.id},'val',this.value)">
+      <button class="rm-btn" onclick="removeSvc(${item.id})" aria-label="Remover"><i class="ti ti-trash" aria-hidden="true"></i></button>`;
+    cont.appendChild(div);
+  });
+  document.getElementById('cnt-svc').textContent=S.svcs.length;
+  calc();
+}
+function updSvc(id,f,v){const i=S.svcs.find(x=>x.id===id);if(!i)return;if(f==='desc')i.desc=v;else if(f==='qty')i.qty=parseFloat(v)||0;else i.val=parseFloat(v)||0;calc();}
+
+/* ============================================================
+   PRODUCTS — autocomplete + registro automático
+   ============================================================ */
+function addPrd(){
+  const id=Date.now()+Math.random();
+  S.prds.push({id,desc:'',qty:1,custo:0,markup:0});
+  renderPrds();
+}
+function removePrd(id){S.prds=S.prds.filter(i=>i.id!==id);renderPrds();calc();}
+function renderPrds(){
+  const cont=document.getElementById('body-prd');
+  cont.innerHTML='';
+  S.prds.forEach(item=>{
+    const k=item.id.toString().replace(/\W/g,'x');
+    const venda=item.custo*(1+(item.markup||0)/100);
+    const div=document.createElement('div');div.className='prd-row';
+    div.innerHTML=`
+      <div class="ac-wrap">
+        <input class="row-input" type="text" id="pi-${k}" placeholder="Ex: Filtro de óleo" value="${item.desc}"
+          oninput="updPrd(${item.id},'desc',this.value);showAC('${k}',this.value)"
+          onblur="hideAC('${k}')">
+        <div class="ac-list" id="ac-${k}"></div>
+      </div>
+      <input class="row-input r" type="number" min="1" value="${item.qty}" oninput="updPrd(${item.id},'qty',this.value)">
+      <input class="row-input r" type="number" min="0" step="0.01" value="${item.custo>0?item.custo:''}" placeholder="0,00" oninput="updPrd(${item.id},'custo',this.value)">
+      <input class="row-input r" type="number" min="0" step="1" value="${item.markup>0?item.markup:''}" placeholder="%" oninput="updPrd(${item.id},'markup',this.value)">
+      <span class="row-total" id="vd-${k}">${fmt(item.qty*venda)}</span>
+      <button class="rm-btn" onclick="removePrd(${item.id})" aria-label="Remover"><i class="ti ti-trash" aria-hidden="true"></i></button>`;
+    cont.appendChild(div);
+  });
+  document.getElementById('cnt-prd').textContent=S.prds.length;
+  calc();
+}
+function updPrd(id,f,v){
+  const i=S.prds.find(x=>x.id===id);if(!i)return;
+  if(f==='desc')i.desc=v;
+  else if(f==='qty')i.qty=parseFloat(v)||0;
+  else if(f==='custo')i.custo=parseFloat(v)||0;
+  else if(f==='markup')i.markup=parseFloat(v)||0;
+  const k=id.toString().replace(/\W/g,'x');
+  const venda=i.custo*(1+(i.markup||0)/100);
+  const el=document.getElementById('vd-'+k);if(el)el.textContent=fmt(i.qty*venda);
+  calc();
+}
+
+/* AUTOCOMPLETE */
+function getProdHist(){return lsGet('prod_hist',[]);}
+function showAC(k,q){
+  if(!q||q.length<2){hideAC(k);return;}
+  const list=getProdHist().filter(p=>p.nome.toLowerCase().includes(q.toLowerCase())).slice(0,6);
+  const el=document.getElementById('ac-'+k);
+  if(!list.length){el.classList.remove('vis');return;}
+  el.innerHTML=list.map(p=>`<div class="ac-item" onmousedown="pickAC('${k}',${JSON.stringify(p).replace(/'/g,"\\'")})" >
+    <strong>${p.nome}</strong>
+    <small>${p.cat||'Produto'} · Última venda: ${fmt(p.venda)} · Custo: ${fmt(p.custo)} · Markup: ${p.markup}%</small>
+  </div>`).join('');
+  el.classList.add('vis');
+}
+function hideAC(k){setTimeout(()=>{const el=document.getElementById('ac-'+k);if(el)el.classList.remove('vis');},150);}
+function pickAC(k,p){
+  const inp=document.getElementById('pi-'+k);
+  if(inp){inp.value=p.nome;}
+  hideAC(k);
+  // find item by key
+  S.prds.forEach(item=>{
+    const ik=item.id.toString().replace(/\W/g,'x');
+    if(ik===k){
+      item.desc=p.nome;item.custo=p.custo;item.markup=p.markup;
+      renderPrds();
+    }
+  });
+}
+
+/* Registrar produto ao gerar orçamento */
+function registrarProdutos(){
+  let hist=getProdHist();
+  S.prds.filter(i=>i.desc).forEach(i=>{
+    const venda=i.custo*(1+i.markup/100);
+    const idx=hist.findIndex(p=>p.nome.toLowerCase()===i.desc.toLowerCase());
+    if(idx>-1){
+      hist[idx].custo=i.custo;hist[idx].markup=i.markup;hist[idx].venda=venda;
+      hist[idx].uses=(hist[idx].uses||1)+1;hist[idx].updAt=new Date().toLocaleDateString('pt-BR');
+    } else {
+      hist.unshift({nome:i.desc,custo:i.custo,markup:i.markup,venda,cat:'Outros',uses:1,updAt:new Date().toLocaleDateString('pt-BR')});
+    }
+  });
+  if(hist.length>200)hist=hist.slice(0,200);
+  lsSet('prod_hist',hist);
+}
+
+/* ============================================================
+   CALC
+   ============================================================ */
+function calc(){
+  const tSvc=S.svcs.reduce((a,i)=>a+i.qty*i.val,0);
+  const tCusto=S.prds.reduce((a,i)=>a+i.qty*i.custo,0);
+  const tVenda=S.prds.reduce((a,i)=>a+i.qty*(i.custo*(1+(i.markup||0)/100)),0);
+  const margem=tVenda-tCusto;
+  const disc=parseFloat(document.getElementById('desconto').value)||0;
+  const final=(tSvc+tVenda)*(1-disc/100);
+  document.getElementById('s-svc').textContent=fmt(tSvc);
+  document.getElementById('s-prd').textContent=fmt(tVenda);
+  const mkRow=document.getElementById('s-mk-row');
+  if(tCusto>0){mkRow.style.display='flex';document.getElementById('s-mk').textContent='+'+fmt(margem);}
+  else mkRow.style.display='none';
+  document.getElementById('s-total').textContent=fmt(final);
+}
+
+/* ============================================================
+   PAYMENT
+   ============================================================ */
+function togPay(btn){
+  btn.classList.toggle('on');
+  const g=btn.dataset.g,v=btn.dataset.v;
+  const arr=g==='svc'?S.paysSvc:S.paysPrd;
+  if(btn.classList.contains('on')){if(!arr.includes(v))arr.push(v);}
+  else{const i=arr.indexOf(v);if(i>-1)arr.splice(i,1);}
+  document.getElementById('parc-svc').style.display=S.paysSvc.includes('Crédito')?'block':'none';
+  document.getElementById('parc-prd').style.display=S.paysPrd.includes('Crédito')?'block':'none';
+}
+
+/* ============================================================
+   VALIDITY
+   ============================================================ */
+function selV(btn){
+  document.querySelectorAll('.vp').forEach(b=>b.classList.remove('on'));btn.classList.add('on');
+  S.vdays=parseInt(btn.dataset.d);updValid();
+}
+function updValid(){
+  const d=new Date();d.setDate(d.getDate()+S.vdays);
+  document.getElementById('valid-lbl').textContent='Até '+d.toLocaleDateString('pt-BR')+' ('+S.vdays+' dias)';
+}
+function getValidStr(){
+  const d=new Date();d.setDate(d.getDate()+S.vdays);
+  return d.toLocaleDateString('pt-BR')+' ('+S.vdays+' dias)';
+}
+
+/* ============================================================
+   GERAR
+   ============================================================ */
+function getVeiculo(){
+  const marca=document.getElementById('sel-marca').value;
+  const modelo=document.getElementById('sel-modelo').value;
+  const motor=document.getElementById('sel-motor').value;
+  if(marca&&modelo)return marca+' '+modelo+(motor?' — '+motor:'');
+  return'—';
+}
+function gerar(){
+  const oficina=document.getElementById('oficina').value||'Orçamento automotivo';
+  const vei=getVeiculo();
+  const placa=document.getElementById('placa').value.toUpperCase();
+  document.getElementById('pv-oficina').textContent=oficina;
+  document.getElementById('pv-num').textContent=S.orcNum;
+  document.getElementById('pv-meta').innerHTML=new Date().toLocaleDateString('pt-BR',{weekday:'long',year:'numeric',month:'long',day:'numeric'})+'<br>Válido até '+getValidStr();
+  document.getElementById('pv-cnom').textContent=document.getElementById('cli-nome').value||'—';
+  document.getElementById('pv-cinf').textContent=[document.getElementById('cli-tel').value,document.getElementById('cli-email').value,document.getElementById('cli-cidade').value].filter(Boolean).join(' · ')||'—';
+  document.getElementById('pv-vnom').textContent=vei+(placa?' · '+placa:'');
+  document.getElementById('pv-vinf').textContent=[document.getElementById('vei-ano').value,document.getElementById('vei-cor').value,document.getElementById('vei-km').value].filter(Boolean).join(' · ')||'—';
+  document.getElementById('pv-svc-sec').innerHTML=buildPvSec('svc');
+  document.getElementById('pv-prd-sec').innerHTML=buildPvSec('prd');
+  const tSvc=S.svcs.reduce((a,i)=>a+i.qty*i.val,0);
+  const tVenda=S.prds.reduce((a,i)=>a+i.qty*(i.custo*(1+(i.markup||0)/100)),0);
+  const disc=parseFloat(document.getElementById('desconto').value)||0;
+  const final=(tSvc+tVenda)*(1-disc/100);
+  document.getElementById('pv-tsvc').textContent=tSvc>0?'Serviços: '+fmt(tSvc):'';
+  document.getElementById('pv-tprd').textContent=tVenda>0?'Peças: '+fmt(tVenda):'';
+  document.getElementById('pv-tdesc').textContent=disc>0?'Desconto '+disc+'%: -'+fmt((tSvc+tVenda)*(disc/100)):'';
+  document.getElementById('pv-ttot').textContent='Total '+fmt(final);
+  const ps=S.paysSvc.length?S.paysSvc.join(', ')+'(S.paysSvc.includes("Crédito")?" ("+document.getElementById("parcelas-svc").value+")":"")':'—';
+  const psvc=S.paysSvc.length?S.paysSvc.join(', ')+(S.paysSvc.includes('Crédito')?' ('+document.getElementById('parcelas-svc').value+')':''):'—';
+  const pprd=S.paysPrd.length?S.paysPrd.join(', ')+(S.paysPrd.includes('Crédito')?' ('+document.getElementById('parcelas-prd').value+')':''):'—';
+  document.getElementById('pv-paysvc').textContent=psvc;
+  document.getElementById('pv-payprd').textContent=pprd;
+  document.getElementById('pv-val').textContent=getValidStr();
+  const obs=document.getElementById('obs').value;
+  document.getElementById('pv-obs-block').style.display=obs?'block':'none';
+  document.getElementById('pv-obs').textContent=obs;
+  setSt('pend');
+  // Salvar histórico
+  const existing=S.history.findIndex(h=>h.num===S.orcNum);
+  const entry={num:S.orcNum,cli:document.getElementById('cli-nome').value||'—',vei:vei+(placa?' ('+placa+')':''),date:new Date().toLocaleDateString('pt-BR'),val:final,status:'pend'};
+  if(existing>-1)S.history[existing]=entry;else S.history.unshift(entry);
+  if(S.history.length>30)S.history=S.history.slice(0,30);
+  lsSet('orc_hist',S.history);
+  renderHist();
+  // Registrar produtos
+  registrarProdutos();
+  // Descontar do estoque
+  descontarEstoque();
+  const pw=document.getElementById('preview-wrap');pw.classList.add('vis');pw.scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+function buildPvSec(type){
+  const label=type==='svc'?'Serviços':'Peças & Produtos';
+  const rows=type==='svc'?S.svcs.filter(i=>i.desc):S.prds.filter(i=>i.desc);
+  if(!rows.length)return'';
+  let h=`<div class="pv-sec"><div class="pv-sec-lbl">${label}</div>
+  <table class="pv-table"><thead><tr>
+  <th>Descrição</th><th class="r">Qtd</th><th class="r">Total</th>
+  </tr></thead><tbody>`;
+  rows.forEach(i=>{
+    const tot=type==='svc'?i.qty*i.val:i.qty*(i.custo*(1+(i.markup||0)/100));
+    h+=`<tr><td>${i.desc}</td><td class="r">${i.qty}</td><td class="r">${fmt(tot)}</td></tr>`;
+  });
+  return h+'</tbody></table></div>';
+}
+
+/* ============================================================
+   STATUS
+   ============================================================ */
+function setSt(s){
+  S.status=s;
+  ['pend','appr','reje'].forEach(x=>{
+    const b=document.getElementById('st-'+x);
+    if(x==='pend')b.className='st-btn'+(s==='pend'?'':' ');
+    else b.className='st-btn'+(x===s?' '+( x==='appr'?'approved':'rejected'):'');
+  });
+  const entry=S.history.find(h=>h.num===S.orcNum);
+  if(entry){entry.status=s;lsSet('orc_hist',S.history);renderHist();}
+  showToast(s==='appr'?'Aprovado!':s==='reje'?'Reprovado.':'Aguardando aprovação');
+}
+
+/* ============================================================
+   HISTORY
+   ============================================================ */
+function renderHist(){
+  const list=document.getElementById('hist-list');
+  document.getElementById('hist-cnt').textContent=S.history.length;
+  if(!S.history.length){list.innerHTML='<div class="empty-hist"><i class="ti ti-inbox" style="font-size:28px;display:block;margin-bottom:6px;opacity:.3;"></i>Nenhum orçamento</div>';return;}
+  const labels={pend:'Aguardando',appr:'Aprovado',reje:'Reprovado'};
+  const classes={pend:'s-pend',appr:'s-appr',reje:'s-reje'};
+  list.innerHTML=S.history.map(h=>`<div class="hist-row">
+    <div><div class="hist-orc">${h.num}</div><div class="hist-cli">${h.cli}</div><div class="hist-meta">${h.vei} · ${h.date}</div></div>
+    <div class="hist-right"><div class="hist-val">${fmt(h.val)}</div><span class="sdot ${classes[h.status]||'s-pend'}">${labels[h.status]||'Aguardando'}</span></div>
+  </div>`).join('');
+}
+
+/* ============================================================
+   PRODUTOS PAGE
+   ============================================================ */
+const CAT_COLORS={Filtros:'cat-filtros',Óleo:'cat-oleo','Ó leo':'cat-oleo',Freios:'cat-freios',Elétrica:'cat-eletrica',Suspensão:'cat-suspensao',Motor:'cat-motor',Transmissão:'cat-transmissao',Outros:'cat-outros'};
+function catClass(c){return CAT_COLORS[c]||'cat-outros';}
+
+function renderProdutos(){
+  const q=(document.getElementById('prod-search')?.value||'').toLowerCase();
+  const cf=document.getElementById('prod-cat-filter')?.value||'';
+  let hist=getProdHist();
+  if(q)hist=hist.filter(p=>p.nome.toLowerCase().includes(q));
+  if(cf)hist=hist.filter(p=>p.cat===cf);
+  const grid=document.getElementById('prod-grid');
+  if(!hist.length){
+    grid.innerHTML='<div class="empty-hist" style="grid-column:1/-1;"><i class="ti ti-box" style="font-size:28px;display:block;margin-bottom:6px;opacity:.3;"></i>'+(q||cf?'Nenhum resultado':'Nenhum produto ainda')+'</div>';
+    return;
+  }
+  grid.innerHTML=hist.map((p,idx)=>`
+    <div class="prod-card" onclick="usarProduto(${idx})">
+      <span class="cat-badge ${catClass(p.cat)}">${p.cat||'Outros'}</span>
+      <div class="prod-card-name">${p.nome}</div>
+      <div class="prod-card-meta">Custo: ${fmt(p.custo)} · MK: ${p.markup}%</div>
+      <div class="prod-card-val">${fmt(p.venda)}</div>
+      <div class="prod-card-uses">Usado ${p.uses||1}x · ${p.updAt||''}</div>
+    </div>`).join('');
+}
+
+function usarProduto(idx){
+  const p=getProdHist()[idx];
+  // Ir para orçamento, aba peças, e adicionar
+  goPage('orcamento',document.querySelectorAll('.nav-tab')[0]);
+  swItab('prd');
+  const id=Date.now()+Math.random();
+  S.prds.push({id,desc:p.nome,qty:1,custo:p.custo,markup:p.markup});
+  renderPrds();
+  showToast(p.nome+' adicionado ao orçamento');
+}
+
+/* ============================================================
+   ESTOQUE
+   ============================================================ */
+function getEstoque(){return lsGet('estoque',[]);}
+function saveEstoque(e){lsSet('estoque',e);}
+
+let stkEditId=null;
+function openStkModal(item){
+  stkEditId=item?item.id:null;
+  document.getElementById('modal-title-txt').textContent=item?'Editar item':'Novo item de estoque';
+  document.getElementById('modal-id').value=item?item.id:'';
+  document.getElementById('modal-nome').value=item?item.nome:'';
+  document.getElementById('modal-cat').value=item?item.cat:'Filtros';
+  document.getElementById('modal-custo').value=item?item.custo:'';
+  document.getElementById('modal-markup').value=item?item.markup:'';
+  document.getElementById('modal-qtd').value=item?item.qtd:'';
+  document.getElementById('modal-min').value=item?item.min:'2';
+  document.getElementById('stk-modal').classList.add('vis');
+}
+function closeStkModal(){document.getElementById('stk-modal').classList.remove('vis');}
+function saveStkItem(){
+  const nome=document.getElementById('modal-nome').value.trim();
+  if(!nome){showToast('Informe o nome do produto');return;}
+  const item={
+    id:stkEditId||Date.now(),
+    nome,
+    cat:document.getElementById('modal-cat').value,
+    custo:parseFloat(document.getElementById('modal-custo').value)||0,
+    markup:parseFloat(document.getElementById('modal-markup').value)||0,
+    qtd:parseFloat(document.getElementById('modal-qtd').value)||0,
+    min:parseFloat(document.getElementById('modal-min').value)||2,
+  };
+  let estq=getEstoque();
+  const idx=estq.findIndex(e=>e.id===item.id);
+  if(idx>-1)estq[idx]=item;else estq.unshift(item);
+  saveEstoque(estq);
+  closeStkModal();renderEstoque();
+  showToast('Item salvo no estoque');
+}
+function deleteStkItem(id){
+  if(!confirm('Remover este item do estoque?'))return;
+  saveEstoque(getEstoque().filter(e=>e.id!==id));
+  renderEstoque();showToast('Item removido');
+}
+function updStkQtd(id,v){
+  const estq=getEstoque();const idx=estq.findIndex(e=>e.id===id);
+  if(idx>-1){estq[idx].qtd=parseFloat(v)||0;saveEstoque(estq);renderEstoque();}
+}
+function descontarEstoque(){
+  let estq=getEstoque();
+  S.prds.filter(i=>i.desc).forEach(p=>{
+    const idx=estq.findIndex(e=>e.nome.toLowerCase()===p.desc.toLowerCase());
+    if(idx>-1){estq[idx].qtd=Math.max(0,estq[idx].qtd-p.qty);}
+  });
+  saveEstoque(estq);
+}
+function renderEstoque(){
+  const q=(document.getElementById('stk-search')?.value||'').toLowerCase();
+  let estq=getEstoque();
+  if(q)estq=estq.filter(e=>e.nome.toLowerCase().includes(q)||e.cat.toLowerCase().includes(q));
+  const tbody=document.getElementById('stk-body');
+  const empty=document.getElementById('stk-empty');
+  if(!estq.length){tbody.innerHTML='';empty.style.display='block';return;}
+  empty.style.display='none';
+  tbody.innerHTML=estq.map(e=>{
+    const venda=e.custo*(1+e.markup/100);
+    const stClass=e.qtd===0?'stk-zero':e.qtd<=e.min?'stk-low':'stk-ok';
+    const stLabel=e.qtd===0?'Zerado':e.qtd<=e.min?'Baixo':'OK';
+    return`<tr>
+      <td><strong>${e.nome}</strong></td>
+      <td><span class="cat-badge ${catClass(e.cat)}" style="font-size:11px;">${e.cat}</span></td>
+      <td class="r">${fmt(e.custo)}</td>
+      <td class="r">${e.markup}%</td>
+      <td class="r">${fmt(venda)}</td>
+      <td class="r"><input class="stk-edit-inp" type="number" min="0" value="${e.qtd}" onchange="updStkQtd(${e.id},this.value)"></td>
+      <td><span class="stk-badge ${stClass}">${stLabel}</span></td>
+      <td style="display:flex;gap:4px;">
+        <button class="stk-action" onclick="openStkModal(${JSON.stringify(e).replace(/"/g,"'")})" aria-label="Editar"><i class="ti ti-edit" aria-hidden="true"></i></button>
+        <button class="stk-action" onclick="deleteStkItem(${e.id})" aria-label="Remover"><i class="ti ti-trash" aria-hidden="true"></i></button>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+/* ============================================================
+   EXPORT PDF
+   ============================================================ */
+function exportPDF(){
+  const ac='#1a1916';
+  const pOf=document.getElementById('pv-oficina').textContent;
+  const pNm=document.getElementById('pv-num').textContent;
+  const pMt=document.getElementById('pv-meta').innerHTML;
+  const pCn=document.getElementById('pv-cnom').textContent;
+  const pCi=document.getElementById('pv-cinf').textContent;
+  const pVn=document.getElementById('pv-vnom').textContent;
+  const pVi=document.getElementById('pv-vinf').textContent;
+  const pPs=document.getElementById('pv-paysvc').textContent;
+  const pPp=document.getElementById('pv-payprd').textContent;
+  const pVl=document.getElementById('pv-val').textContent;
+  const pOb=document.getElementById('pv-obs').textContent;
+  const shOb=document.getElementById('pv-obs-block').style.display!=='none';
+  const pTs=document.getElementById('pv-tsvc').textContent;
+  const pTp=document.getElementById('pv-tprd').textContent;
+  const pTd=document.getElementById('pv-tdesc').textContent;
+  const pTt=document.getElementById('pv-ttot').textContent;
+  function rSvc(){return S.svcs.filter(i=>i.desc).map(i=>`<tr><td style="padding:7px 8px;border-bottom:1px solid #eee;">${i.desc}</td><td style="padding:7px 8px;border-bottom:1px solid #eee;text-align:right;">${i.qty}</td><td style="padding:7px 8px;border-bottom:1px solid #eee;text-align:right;font-weight:600;">${fmt(i.qty*i.val)}</td></tr>`).join('');}
+  function rPrd(){return S.prds.filter(i=>i.desc).map(i=>`<tr><td style="padding:7px 8px;border-bottom:1px solid #eee;">${i.desc}</td><td style="padding:7px 8px;border-bottom:1px solid #eee;text-align:right;">${i.qty}</td><td style="padding:7px 8px;border-bottom:1px solid #eee;text-align:right;font-weight:600;">${fmt(i.qty*(i.custo*(1+(i.markup||0)/100)))}</td></tr>`).join('');}
+  function sec(lbl,rows){if(!rows)return'';return`<div style="margin-bottom:18px;"><p style="font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#888;margin-bottom:8px;">${lbl}</p><table style="width:100%;border-collapse:collapse;font-size:13px;"><thead><tr><th style="padding:6px 8px;text-align:left;font-size:10px;color:#888;border-bottom:2px solid #eee;">Descrição</th><th style="padding:6px 8px;text-align:right;font-size:10px;color:#888;border-bottom:2px solid #eee;">Qtd</th><th style="padding:6px 8px;text-align:right;font-size:10px;color:#888;border-bottom:2px solid #eee;">Total</th></tr></thead><tbody>${rows}</tbody></table></div>`;}
+  const html=`<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><title>${pNm}</title>
+  <style>*{box-sizing:border-box;margin:0;padding:0;}body{font-family:Arial,sans-serif;background:#fff;font-size:14px;color:#1a1916;}@page{margin:15mm;size:A4;}@media print{body{-webkit-print-color-adjust:exact;print-color-adjust:exact;}}</style>
+  </head><body>
+  <div style="background:${ac};color:#fff;padding:22px 26px;display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:10px;">
+    <div><div style="font-size:19px;font-weight:700;">${pOf}</div><div style="font-size:12px;opacity:.5;margin-top:4px;font-family:monospace;">${pNm}</div></div>
+    <div style="text-align:right;font-size:12px;opacity:.6;line-height:1.8;">${pMt.replace(/<br>/g,'<br>')}</div>
+  </div>
+  <div style="padding:22px 26px;">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-bottom:22px;">
+      <div><p style="font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#888;margin-bottom:6px;">Cliente</p><p style="font-size:15px;font-weight:700;margin-bottom:3px;">${pCn}</p><p style="font-size:12px;color:#666;line-height:1.7;">${pCi}</p></div>
+      <div><p style="font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#888;margin-bottom:6px;">Veículo</p><p style="font-size:15px;font-weight:700;margin-bottom:3px;">${pVn}</p><p style="font-size:12px;color:#666;line-height:1.7;">${pVi}</p></div>
+    </div>
+    ${sec('Serviços',rSvc())}${sec('Peças & Produtos',rPrd())}
+    <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;margin-top:8px;margin-bottom:18px;">
+      ${pTs?`<p style="font-size:13px;color:#666;">${pTs}</p>`:''}
+      ${pTp?`<p style="font-size:13px;color:#666;">${pTp}</p>`:''}
+      ${pTd?`<p style="font-size:13px;color:#dc2626;">${pTd}</p>`:''}
+      <p style="font-size:20px;font-weight:700;font-family:monospace;">${pTt}</p>
+    </div>
+    <div style="border-top:1px solid #eee;padding-top:16px;display:grid;grid-template-columns:1fr 1fr;gap:16px;font-size:12px;">
+      <div><p style="font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#888;margin-bottom:4px;">Pgto serviços</p><p>${pPs}</p></div>
+      <div><p style="font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#888;margin-bottom:4px;">Pgto peças</p><p>${pPp}</p></div>
+      <div><p style="font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#888;margin-bottom:4px;">Validade</p><p>${pVl}</p></div>
+      ${shOb&&pOb?`<div><p style="font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#888;margin-bottom:4px;">Observações</p><p style="color:#666;font-style:italic;">${pOb}</p></div>`:''}
+    </div>
+  </div>
+  <script>window.onload=function(){window.print();}<\/script></body></html>`;
+  const blob=new Blob([html],{type:'text/html'});
+  const url=URL.createObjectURL(blob);
+  const w=window.open(url,'_blank','width=900,height=700');
+  if(!w)showToast('Permita pop-ups para exportar PDF.');
+  else setTimeout(()=>URL.revokeObjectURL(url),10000);
+}
+
+/* ============================================================
+   WHATSAPP
+   ============================================================ */
+function copWpp(){
+  const nome=document.getElementById('cli-nome').value||'Cliente';
+  const vei=getVeiculo();
+  const placa=document.getElementById('placa').value.toUpperCase();
+  const oficina=document.getElementById('oficina').value||'Oficina';
+  let m=`*${oficina}*\n*${S.orcNum}* · ${new Date().toLocaleDateString('pt-BR')}\n\n`;
+  m+=`*Cliente:* ${nome}\n`;
+  if(document.getElementById('cli-tel').value)m+=`*Tel:* ${document.getElementById('cli-tel').value}\n`;
+  m+=`\n*Veículo:* ${vei}${placa?' ('+placa+')':''}\n`;
+  const sf=S.svcs.filter(i=>i.desc);
+  if(sf.length){m+=`\n*🔧 Serviços:*\n`;sf.forEach(i=>m+=`• ${i.desc} (${i.qty}x) → ${fmt(i.qty*i.val)}\n`);}
+  const pf=S.prds.filter(i=>i.desc);
+  if(pf.length){m+=`\n*📦 Peças:*\n`;pf.forEach(i=>m+=`• ${i.desc} (${i.qty}x) → ${fmt(i.qty*(i.custo*(1+(i.markup||0)/100)))}\n`);}
+  const disc=parseFloat(document.getElementById('desconto').value)||0;
+  const tSvc=S.svcs.reduce((a,i)=>a+i.qty*i.val,0);
+  const tV=S.prds.reduce((a,i)=>a+i.qty*(i.custo*(1+(i.markup||0)/100)),0);
+  const final=(tSvc+tV)*(1-disc/100);
+  if(disc>0)m+=`\n_Desconto: ${disc}%_`;
+  m+=`\n\n*💰 Total: ${fmt(final)}*\n`;
+  if(S.paysSvc.length)m+=`*Pgto serviços:* ${S.paysSvc.join(', ')}\n`;
+  if(S.paysPrd.length)m+=`*Pgto peças:* ${S.paysPrd.join(', ')}\n`;
+  m+=`*Validade:* ${getValidStr()}\n`;
+  const obs=document.getElementById('obs').value;
+  if(obs)m+=`\n_${obs}_\n`;
+  m+=`\n_Gerado em ${new Date().toLocaleDateString('pt-BR')}_`;
+  navigator.clipboard.writeText(m).then(()=>showToast('Copiado! Cole no WhatsApp.')).catch(()=>{const t=document.createElement('textarea');t.value=m;t.style.cssText='position:fixed;opacity:0;';document.body.appendChild(t);t.select();document.execCommand('copy');document.body.removeChild(t);showToast('Copiado! Cole no WhatsApp.');});
+}
+
+/* ============================================================
+   TOAST
+   ============================================================ */
+function showToast(msg){
+  const t=document.getElementById('toast');document.getElementById('toast-msg').textContent=msg;
+  t.classList.add('show');setTimeout(()=>t.classList.remove('show'),3000);
+}
+</script>
+</body>
+</html>
